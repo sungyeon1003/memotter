@@ -1,6 +1,6 @@
 // 앱 껍데기만 저장한다. API 요청과 외부 주소는 건드리지 않는다.
-const CACHE = "memotter-mx3csn0t";
-const SHELL = ["./", "app.js?v=mx3csn0t", "styles.css?v=mx3csn0t", "manifest.webmanifest", "icon.svg", "logo.png", "twemoji.woff2", "icon-192.png", "icon-512.png"];
+const CACHE = "memotter-mx3dg6x8";
+const SHELL = ["./", "app.js?v=mx3dg6x8", "styles.css?v=mx3dg6x8", "manifest.webmanifest", "icon.svg", "logo.png", "twemoji.woff2", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("memotter-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
