@@ -1,0 +1,32 @@
+name: release
+
+# 메모터 새 버전 공지. tools/release-memotter.sh가 sungyeon1003/memotter의 release 브랜치에 올리면 돈다.
+# VERSION의 버전으로 GitHub Release를 만들고 APK와 PC zip을 붙인다. 앱은 이 최신 릴리스를 보고 공지를 띄운다.
+on:
+  push:
+    branches: [release]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 릴리스 만들기
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          V=$(tr -d '[:space:]' < VERSION)
+          test -s Memotter.apk && test -s Memotter-PC.zip && test -s NOTES.md
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "v$V" Memotter.apk Memotter-PC.zip --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit "v$V" --notes-file NOTES.md --latest -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "v$V" Memotter.apk Memotter-PC.zip --title "Memotter $V" --notes-file NOTES.md --target main --latest -R "$GITHUB_REPOSITORY"
+          fi
+          gh release view "v$V" -R "$GITHUB_REPOSITORY" --json tagName,assets --jq '.tagName + " " + ([.assets[].name] | join(","))'
